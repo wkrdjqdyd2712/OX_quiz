@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>퀴즈 목록</title>
+</head>
+<body>
+
+<h1>OX 퀴즈 목록</h1>
+
+<div>
+    <a th:href="@{/quiz/play}">랜덤 퀴즈 풀기</a>
+    <a th:href="@{/member/my-page}">마이페이지</a>
+    <a th:href="@{/}">메인으로</a>
+</div>
+<hr>
+
+<p th:if="${message != null}" th:text="${message}"></p>
+<p th:if="${error != null}" th:text="${error}"></p>
+
+<form th:action="@{/quiz/register}" method="post">
+    <input type="text" name="content" placeholder="OX 퀴즈 문제 입력" required>
+    <select name="answer">
+        <option value="true">O</option>
+        <option value="false">X</option>
+    </select>
+    <button type="submit">퀴즈 추가</button>
+</form>
+
+<hr>
+
+<table border="1" cellpadding="6" cellspacing="0">
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>문제</th>
+        <th>정답</th>
+        <th>작성자</th>
+        <th>삭제</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="quiz : ${quizzes}">
+        <td th:text="${quiz.id}"></td>
+        <td th:text="${quiz.content}"></td>
+        <td th:text="${quiz.answer} ? 'O' : 'X'"></td>
+        <td th:text="${quiz.writer}"></td>
+        <td>
+            <form th:action="@{/quiz/delete}" method="post"
+                  onsubmit="return confirm('이 퀴즈를 삭제할까요?');">
+                <input type="hidden" name="id" th:value="${quiz.id}">
+                <button type="submit">삭제</button>
+            </form>
+        </td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(quizzes)}">
+        <td colspan="5">등록된 퀴즈가 없습니다.</td>
+    </tr>
+    </tbody>
+</table>
+
+</body>
+</html>

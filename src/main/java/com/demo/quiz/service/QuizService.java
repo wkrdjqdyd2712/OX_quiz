@@ -94,13 +94,4 @@ public class QuizService {
         }
         return QuizDto.toDto(quiz);
     }
-
-    // 정답 체크
-    public boolean check(Long id, boolean selectedAnswer) {
-        Quiz quiz = quizRepository.findById(id).orElse(null);
-        if (quiz == null) {
-            return false;
-        }
-        return Boolean.TRUE.equals(quiz.getAnswer()) == selectedAnswer;
-    }
 }

@@ -1,62 +1,32 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
 <head>
     <meta charset="UTF-8">
-    <title>퀴즈 관리</title>
+    <title>퀴즈 풀기</title>
 </head>
 <body>
-<h1>퀴즈 관리</h1>
 
-<p th:if="${errorMessage != null}" th:text="${errorMessage}" style="color: red;"></p>
+<h1>OX 퀴즈 풀기</h1>
 
-<h2>새 퀴즈 등록</h2>
-<form th:action="@{/admin/quiz/insert}" method="post">
-    <div>
-        <label>문제 내용: <input type="text" name="content" required></label>
-    </div>
-    <div>
-        <label>정답:
-            <select name="answer">
-                <option value="true">O</option>
-                <option value="false">X</option>
-            </select>
-        </label>
-    </div>
-    <button type="submit">등록</button>
-</form>
+<div th:if="${quiz != null}">
+    <p>작성자: <span th:text="${quiz.writer}"></span></p>
+    <h2 th:text="${quiz.content}"></h2>
 
-<hr>
+    <form th:action="@{/quiz/check}" method="post">
+        <input type="hidden" name="id" th:value="${quiz.id}">
+        <button type="submit" name="answer" value="true">O</button>
+        <button type="submit" name="answer" value="false">X</button>
+    </form>
+</div>
 
-<h2>퀴즈 목록</h2>
-<table border="1">
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>내용</th>
-        <th>정답</th>
-        <th>작성자</th>
-        <th>관리</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="quiz : ${quizList}">
-        <td th:text="${quiz.id}"></td>
-        <td th:text="${quiz.content}"></td>
-        <td th:text="${quiz.answer ? 'O' : 'X'}"></td>
-        <td th:text="${quiz.writer}"></td>
-        <td>
-            <a th:href="@{/admin/quiz/{id}(id=${quiz.id})}">수정</a>
-            <form th:action="@{/admin/quiz/delete}" method="post" style="display:inline;">
-                <input type="hidden" name="id" th:value="${quiz.id}">
-                <button type="submit">삭제</button>
-            </form>
-        </td>
-    </tr>
-    </tbody>
-</table>
+<div th:if="${quiz == null}">
+    <p>등록된 퀴즈가 없습니다.</p>
+</div>
 
-<p><a th:href="@{/admin/members}">회원 관리</a></p>
-<p><a th:href="@{/member/logout}">로그아웃</a></p>
-<p><a th:href="@{/}">첫 화면으로</a></p>
+<!-- [수정] 퀴즈 목록 대신 마이페이지로 이동 (관리자일 때만 퀴즈 목록 노출) -->
+<a th:href="@{/member/my-page}">마이페이지</a>
+<a th:if="${session.loginMember != null and session.loginMember.role.name() == 'ADMIN'}"
+   th:href="@{/quiz/list}">퀴즈 목록</a>
+<a th:href="@{/}">메인으로</a>
 </body>
 </html>

@@ -22,30 +22,110 @@ public class QuizController {
     private final QuizService quizService;
     private final MemberService memberService;
 
-    // 랜덤 퀴즈 1개 출력
+    private boolean isAdmin(HttpSession session) {
+        Object attr = session.getAttribute("loginMember");
+        if (!(attr instanceof MemberDto loginMember) || loginMember.getRole() == null) {
+            return false;
+        }
+        return "ADMIN".equals(loginMember.getRole().name());
+    }
+
+    @GetMapping("/list")
+    public String list(HttpSession session, Model model) {
+        MemberDto loginMember = (MemberDto) session.getAttribute("loginMember");
+        if (loginMember == null) {
+            return "redirect:/member/login";
+        }
+        if (!isAdmin(session)) {
+            return "redirect:/quiz/play";
+        }
+        model.addAttribute("quizzes", quizService.findAll());
+        return "admin/list";
+    }
+
+    @PostMapping("/register")
+    public String register(@RequestParam("content") String content,
+                           @RequestParam("answer") Boolean answer,
+                           HttpSession session,
+                           RedirectAttributes redirectAttributes) {
+        MemberDto loginMember = (MemberDto) session.getAttribute("loginMember");
+        if (loginMember == null) {
+            return "redirect:/member/login";
+        }
+        if (!isAdmin(session)) {
+            return "redirect:/quiz/play";
+        }
+
+        QuizDto dto = new QuizDto();
+        dto.setContent(content);
+        dto.setAnswer(answer);
+        dto.setWriter(loginMember.getLoginId());
+
+        boolean saved = quizService.insertQuiz(dto);
+        if (!saved) {
+            redirectAttributes.addFlashAttribute("error", "문제 내용과 정답(O/X)을 입력해주세요.");
+        }
+        return "redirect:/quiz/list";
+    }
+
+    @PostMapping("/delete")
+    public String delete(@RequestParam("id") Long id,
+                         HttpSession session,
+                         RedirectAttributes redirectAttributes) {
+        MemberDto loginMember = (MemberDto) session.getAttribute("loginMember");
+        if (loginMember == null) {
+            return "redirect:/member/login";
+        }
+        if (!isAdmin(session)) {
+            return "redirect:/quiz/play";
+        }
+
+        quizService.deleteQuiz(id);
+        redirectAttributes.addFlashAttribute("message", "퀴즈가 삭제되었습니다.");
+        return "redirect:/quiz/list";
+    }
+
     @GetMapping("/play")
     public String play(Model model) {
         QuizDto quiz = quizService.findRandomQuiz();
         model.addAttribute("quiz", quiz);
-        return "quiz/play";
+        return "admin/quiz";
     }
 
-    // 정답 체크 및 점수 저장 후 결과 화면으로 이동
-    // 5.3 퀴즈 풀기 - 제출 답안 채점 후 결과를 세션에 담아 결과 페이지로 리다이렉트
-    @PostMapping("/quiz/check")
-    public String check(@RequestParam Long id, @RequestParam String answer, RedirectAttributes redirectAttributes) {
-        boolean selectedAnswer = "O".equalsIgnoreCase(answer);
-        boolean correct = quizService.check(id, selectedAnswer);
-        redirectAttributes.addFlashAttribute("correct", correct);
+    @PostMapping("/check")
+    public String check(@RequestParam("id") Long id,
+                        @RequestParam("answer") Boolean userAnswer,
+                        HttpSession session,
+                        RedirectAttributes redirectAttributes) {
+        QuizDto quiz = quizService.findById(id);
+        if (quiz == null || quiz.getAnswer() == null || userAnswer == null) {
+            return "redirect:/quiz/play";
+        }
+
+        boolean isCorrect = quiz.getAnswer().equals(userAnswer);
+
+        MemberDto sessionMember = (MemberDto) session.getAttribute("loginMember");
+        if (sessionMember != null && sessionMember.getId() != null) {
+            memberService.saveScore(sessionMember.getId(), isCorrect);
+            MemberDto updated = memberService.findByLoginId(sessionMember.getLoginId());
+            if (updated != null) {
+                updated.setPassword(null);
+                session.setAttribute("loginMember", updated);
+            }
+        }
+
+        redirectAttributes.addFlashAttribute("isCorrect", isCorrect);
+        redirectAttributes.addFlashAttribute("correctAnswer", quiz.getAnswer());
+        redirectAttributes.addFlashAttribute("content", quiz.getContent());
+
         return "redirect:/quiz/result";
     }
 
-    // 정답 / 오답 결과 화면
     @GetMapping("/result")
     public String result(Model model) {
         if (!model.containsAttribute("isCorrect")) {
             return "redirect:/quiz/play";
         }
-        return "quiz/result";
+        return "member/result";
     }
 }

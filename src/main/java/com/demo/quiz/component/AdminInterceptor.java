@@ -1,4 +1,3 @@
-
 package com.demo.quiz.component;
 
 import com.demo.quiz.dto.MemberDto;
@@ -8,7 +7,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
-
 
 //관리자 확인용 인터셉터
 @Component
@@ -20,7 +18,12 @@ public class AdminInterceptor implements HandlerInterceptor {
                              Object handler) throws Exception {
 
         HttpSession session = request.getSession(false);
-        MemberDto member = (MemberDto) session.getAttribute("loginMember");
+        // [수정] session == null 또는 member == null일 때 방지를 위해 로그인 페이지로
+        MemberDto member = (session == null) ? null : (MemberDto) session.getAttribute("loginMember");
+        if (member == null) {
+            response.sendRedirect("/member/login");
+            return false;
+        }
 
         if (member.getRole() != RoleType.ADMIN) {
             response.sendRedirect("/");
