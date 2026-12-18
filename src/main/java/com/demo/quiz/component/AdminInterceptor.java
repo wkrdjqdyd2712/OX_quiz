@@ -18,7 +18,7 @@ public class AdminInterceptor implements HandlerInterceptor {
                              Object handler) throws Exception {
 
         HttpSession session = request.getSession(false);
-        // [수정] session == null 또는 member == null일 때 방지를 위해 로그인 페이지로
+        //  session == null 또는 member == null일 때 방지를 위해 로그인 페이지로
         MemberDto member = (session == null) ? null : (MemberDto) session.getAttribute("loginMember");
         if (member == null) {
             response.sendRedirect("/member/login");

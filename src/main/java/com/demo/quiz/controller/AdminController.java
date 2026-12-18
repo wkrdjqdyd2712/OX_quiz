@@ -12,7 +12,6 @@ public class AdminController {
 
     private final MemberService service;
 
-    // [수정] 퀴즈 풀기 뷰(admin/quiz) 대신 퀴즈 관리 목록(/quiz/list)으로 이동
     @GetMapping("/quiz")
     public String quiz() {
         return "redirect:/quiz/list";

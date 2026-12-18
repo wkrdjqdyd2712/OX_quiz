@@ -82,7 +82,7 @@ public class MemberService {
         repository.save(member);
     }
 
-    // [추가] QuizController에서 호출하는 정답/오답 점수 저장 메서드
+    // QuizController에서  정답/오답 점수 저장
     public void saveScore(Long memberId, boolean isCorrect) {
         Member member = repository.findById(memberId).orElse(null);
         if (member == null) {
