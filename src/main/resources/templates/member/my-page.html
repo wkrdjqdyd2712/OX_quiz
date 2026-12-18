@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -5,74 +6,69 @@
     <title>마이페이지</title>
 </head>
 <body>
+
 <h1>마이페이지</h1>
 
-<p th:if="${message != null}" th:text="${message}" style="color: green;"></p>
-<p th:if="${errorMessage != null}" th:text="${errorMessage}" style="color: red;"></p>
+<p>아이디 : <span th:text="${member.loginId}"></span></p>
+<p>권한 : <span th:text="${member.role}"></span></p>
 
-<div th:if="${member != null}">
-    <p>아이디: <span th:text="${member.loginId}"></span></p>
-    <p>승인 상태: <span th:text="${member.status}"></span></p>
-    <p>맞힌 문제 수: <span th:text="${member.answerTrue}">0</span></p>
-    <p>틀린 문제 수: <span th:text="${member.answerFalse}">0</span></p>
-</div>
+<p th:if="${member.status != null and member.status.name() == 'PENDING'}">
+    관리자 승인 대기 중입니다.
+</p>
+
+<p th:if="${member.status.name() == 'APPROVED'}">
+    퀴즈를 이용할 수 있습니다.
+</p>
+
+<p>정답 수 : <span th:text="${member.answerTrue}"></span></p>
+<p>오답 수 : <span th:text="${member.answerFalse}"></span></p>
 
 <hr>
 
-<h2>비밀번호 수정</h2>
-<form th:action="@{/member/password}" method="post">
-    <div>
-        <label>새 비밀번호: <input type="password" name="newPassword" required></label>
-    </div>
+<h3>비밀번호 변경</h3>
+
+<form th:action="@{/member/password}" method="post"
+      onsubmit="return checkPassword()">
+
+    <p>
+        <label>새 비밀번호</label>
+        <input type="password" id="password" name="password" required>
+    </p>
+
+    <p>
+        <label>새 비밀번호 확인</label>
+        <input type="password" id="passwordConfirm" name="passwordConfirm" required>
+    </p>
+
+    <p th:if="${error}" th:text="${error}"></p>
+    <p th:if="${message}" th:text="${message}"></p>
+
     <button type="submit">비밀번호 변경</button>
+
 </form>
 
-<hr>
+<a th:if="${member.status.name() == 'APPROVED'}"
+   th:href="@{/quiz/play}">퀴즈 풀기</a>
 
-<!-- 일반 사용자일 때: 한 줄 색깔 버튼 -->
-<div th:if="${session.loginMember == null or session.loginMember.role.name() != 'ADMIN'}">
-    <style>
-        .color-bar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 16px;
+<a th:if="${member.role.name() == 'ADMIN'}"
+   th:href="@{/admin/quiz}">퀴즈 관리</a>
+
+<a th:href="@{/}">메인으로</a>
+<a th:href="@{/member/logout}">로그아웃</a>
+
+<script>
+    function checkPassword() {
+        const password = document.getElementById("password").value;
+        const confirm = document.getElementById("passwordConfirm").value;
+
+        if (password !== confirm) {
+            alert("비밀번호가 일치하지 않습니다.");
+            return false;
         }
 
-        .color-btn {
-            display: inline-block;
-            padding: 9px 16px;
-            border-radius: 8px;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 14px;
-            color: white;
-        }
+        return true;
+    }
+</script>
 
-        .btn-quiz {
-            background-color: blue;
-        }
-
-        .btn-logout {
-            background-color: purple;
-        }
-
-        .btn-home {
-            background-color: gray;
-        }
-    </style>
-    <div class="color-bar">
-        <a th:href="@{/quiz/play}" class="color-btn btn-quiz">퀴즈 풀기</a>
-        <a th:href="@{/member/logout}" class="color-btn btn-logout">로그아웃</a>
-        <a th:href="@{/}" class="color-btn btn-home">첫 화면으로</a>
-    </div>
-</div>
-
-<!-- 관리자일 때: 기본 링크 -->
-<div th:if="${session.loginMember != null and session.loginMember.role.name() == 'ADMIN'}">
-    <p><a th:href="@{/quiz/play}">퀴즈 풀기</a></p>
-    <p><a th:href="@{/member/logout}">로그아웃</a></p>
-    <p><a th:href="@{/}">첫 화면으로</a></p>
-</div>
 </body>
 </html>

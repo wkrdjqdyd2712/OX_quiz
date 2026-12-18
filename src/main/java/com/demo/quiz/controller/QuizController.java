@@ -31,27 +31,12 @@ public class QuizController {
     }
 
     // 정답 체크 및 점수 저장 후 결과 화면으로 이동
-    @PostMapping("/check")
-    public String check(@RequestParam("id") Long id,
-                        @RequestParam("answer") Boolean userAnswer,
-                        HttpSession session,
-                        RedirectAttributes redirectAttributes) {
-        QuizDto quiz = quizService.findById(id);
-        if (quiz == null) {
-            return "redirect:/quiz/play";
-        }
-
-        boolean isCorrect = quiz.getAnswer().equals(userAnswer);
-
-        MemberDto sessionMember = (MemberDto) session.getAttribute("loginMember");
-        if (sessionMember != null) {
-            memberService.saveScore(sessionMember.getId(), isCorrect);
-        }
-
-        redirectAttributes.addFlashAttribute("isCorrect", isCorrect);
-        redirectAttributes.addFlashAttribute("correctAnswer", quiz.getAnswer());
-        redirectAttributes.addFlashAttribute("content", quiz.getContent());
-
+    // 5.3 퀴즈 풀기 - 제출 답안 채점 후 결과를 세션에 담아 결과 페이지로 리다이렉트
+    @PostMapping("/quiz/check")
+    public String check(@RequestParam Long id, @RequestParam String answer, RedirectAttributes redirectAttributes) {
+        boolean selectedAnswer = "O".equalsIgnoreCase(answer);
+        boolean correct = quizService.check(id, selectedAnswer);
+        redirectAttributes.addFlashAttribute("correct", correct);
         return "redirect:/quiz/result";
     }
 
