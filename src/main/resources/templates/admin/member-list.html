@@ -42,7 +42,7 @@
         <td>
             <form th:action="@{/admin/member/password}" method="post">
                 <input type="hidden" name="loginId" th:value="${member.loginId}">
-                <input type="password" name="newPassword" placeholder="새 비밀번호" required>
+                <input type="password" name="password" placeholder="새 비밀번호" required>
                 <button type="submit">변경</button>
             </form>
         </td>
