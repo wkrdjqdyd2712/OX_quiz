@@ -23,7 +23,7 @@ public class ApprovedInterceptor implements HandlerInterceptor {
                              Object handler) throws Exception {
 
         HttpSession session = request.getSession(false);
-        // [수정] session == null 또는 loginMember == null일 때 로그인 페이지로
+        // session == null 또는 loginMember == null일 때 로그인 페이지로
         MemberDto loginMember = (session == null) ? null : (MemberDto) session.getAttribute("loginMember");
         if (loginMember == null) {
             response.sendRedirect("/member/login");
