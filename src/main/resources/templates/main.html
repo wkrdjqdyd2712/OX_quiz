@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>OX 퀴즈</title>
+</head>
+<body>
+
+<h1>OX 퀴즈</h1>
+<hr>
+
+<div th:if="${session.loginMember == null}">
+    <h3>환영합니다!</h3>
+    <a th:href="@{/member/login}">로그인</a>
+    <a th:href="@{/member/join}">회원가입</a>
+</div>
+
+<div th:if="${session.loginMember != null}">
+
+    <p>
+        로그인 사용자 :
+        <span th:text="${session.loginMember.loginId}"></span>
+    </p>
+
+    <p>
+        권한 :
+        <span th:text="${session.loginMember.role}"></span>
+    </p>
+
+    <div th:if="${session.loginMember.role.name() == 'ADMIN'}">
+        <a th:href="@{/admin/quiz}">퀴즈 관리</a>
+        <a th:href="@{/admin/members}">회원 관리</a>
+    </div>
+
+    <div th:if="${session.loginMember.role.name() == 'USER'}">
+        <a th:href="@{/member/my-page}">마이페이지</a>
+        <a th:href="@{/quiz/play}">퀴즈 풀기</a>
+    </div>
+
+    <a th:href="@{/member/logout}">로그아웃</a>
+
+</div>
+
+</body>
+</html>

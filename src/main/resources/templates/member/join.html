@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>회원가입</title>
+</head>
+<body>
+
+<h1>OX 퀴즈 회원가입</h1>
+
+<form th:action="@{/member/join}" method="post" onsubmit="return checkPassword()">
+
+    <p>
+        <label>아이디</label>
+        <input type="text" name="loginId" required pattern=".*\S.*">
+    </p>
+
+    <p>
+        <label>비밀번호</label>
+        <input type="password" id="password" name="password" required>
+    </p>
+
+    <p>
+        <label>비밀번호 확인</label>
+        <input type="password" id="passwordConfirm" required pattern=".*\S.*">
+    </p>
+
+    <p th:if="${error}" th:text="${error}"></p>
+
+    <button type="submit">회원가입</button>
+
+</form>
+
+<a th:href="@{/member/login}">로그인</a>
+<a th:href="@{/}">메인으로</a>
+
+<script>
+    function checkPassword() {
+        const password = document.getElementById("password").value;
+        const confirm = document.getElementById("passwordConfirm").value;
+
+        if (password !== confirm) {
+            alert("비밀번호가 일치하지 않습니다.");
+            return false;
+        }
+
+        return true;
+    }
+</script>
+
+</body>
+</html>
