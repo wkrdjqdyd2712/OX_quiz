@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>퀴즈 수정</title>
+</head>
+<body>
+<h1>퀴즈 수정</h1>
+
+<p th:if="${errorMessage != null}" th:text="${errorMessage}" style="color: red;"></p>
+
+<form th:action="@{/admin/quiz/update}" method="post">
+    <input type="hidden" name="id" th:value="${quiz.id}">
+    <div>
+        <label>문제 내용: <input type="text" name="content" th:value="${quiz.content}" required></label>
+    </div>
+    <div>
+        <label>정답:
+            <select name="answer">
+                <option value="true" th:selected="${quiz.answer == true}">O</option>
+                <option value="false" th:selected="${quiz.answer == false}">X</option>
+            </select>
+        </label>
+    </div>
+    <div>
+        <label>작성자: <input type="text" name="writer" th:value="${quiz.writer}" required></label>
+    </div>
+    <button type="submit">수정 완료</button>
+</form>
+
+<p><a th:href="@{/admin/quiz}">목록으로</a></p>
+</body>
+</html>
