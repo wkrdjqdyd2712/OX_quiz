@@ -24,7 +24,9 @@ public class AdminController {
     // 회원 목록
     @GetMapping("/members")
     public String members(Model model) {
-        model.addAttribute("members", service.findAll());
+        var list = service.findAll();
+        System.out.println("members count = " + list.size());
+        model.addAttribute("members", list);
         return "admin/member-list";
     }
 
