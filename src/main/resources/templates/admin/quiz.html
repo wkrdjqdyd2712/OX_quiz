@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -6,19 +5,58 @@
     <title>퀴즈 관리</title>
 </head>
 <body>
-
 <h1>퀴즈 관리</h1>
 
-<ul>
-    <li><a th:href="@{/quiz/list}">퀴즈 목록 조회</a></li>
-    <li><a th:href="@{/quiz/register}">퀴즈 등록</a></li>
-    <li><a th:href="@{/quiz/update}">퀴즈 수정</a></li>
-    <li><a th:href="@{/quiz/delete}">퀴즈 삭제</a></li>
-</ul>
+<p th:if="${errorMessage != null}" th:text="${errorMessage}" style="color: red;"></p>
 
-<a th:href="@{/admin/members}">회원 관리</a>
-<br>
-<a th:href="@{/}">메인으로</a>
+<h2>새 퀴즈 등록</h2>
+<form th:action="@{/admin/quiz/insert}" method="post">
+    <div>
+        <label>문제 내용: <input type="text" name="content" required></label>
+    </div>
+    <div>
+        <label>정답:
+            <select name="answer">
+                <option value="true">O</option>
+                <option value="false">X</option>
+            </select>
+        </label>
+    </div>
+    <button type="submit">등록</button>
+</form>
 
+<hr>
+
+<h2>퀴즈 목록</h2>
+<table border="1">
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>내용</th>
+        <th>정답</th>
+        <th>작성자</th>
+        <th>관리</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="quiz : ${quizList}">
+        <td th:text="${quiz.id}"></td>
+        <td th:text="${quiz.content}"></td>
+        <td th:text="${quiz.answer ? 'O' : 'X'}"></td>
+        <td th:text="${quiz.writer}"></td>
+        <td>
+            <a th:href="@{/admin/quiz/{id}(id=${quiz.id})}">수정</a>
+            <form th:action="@{/admin/quiz/delete}" method="post" style="display:inline;">
+                <input type="hidden" name="id" th:value="${quiz.id}">
+                <button type="submit">삭제</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<p><a th:href="@{/admin/members}">회원 관리</a></p>
+<p><a th:href="@{/member/logout}">로그아웃</a></p>
+<p><a th:href="@{/}">첫 화면으로</a></p>
 </body>
 </html>
