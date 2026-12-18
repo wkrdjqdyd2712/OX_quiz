@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>퀴즈 결과</title>
+</head>
+<body>
+<h1>퀴즈 결과</h1>
+<p>문제: <span th:text="${content}"></span></p>
+<p>정답: <span th:text="${correctAnswer} ? 'O' : 'X'"></span></p>
+<h2 th:text="${isCorrect} ? '정답입니다!' : '오답입니다!'"></h2>
+
+<a th:href="@{/quiz/play}">다음 문제 풀기</a>
+<a th:href="@{/member/my-page}">마이페이지</a>
+<a th:href="@{/}">메인으로</a>
+</body>
+</html>

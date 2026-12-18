@@ -1,4 +1,3 @@
-
 package com.demo.quiz.component;
 
 import com.demo.quiz.dto.MemberDto;
@@ -24,7 +23,12 @@ public class ApprovedInterceptor implements HandlerInterceptor {
                              Object handler) throws Exception {
 
         HttpSession session = request.getSession(false);
-        MemberDto loginMember = (MemberDto) session.getAttribute("loginMember");
+        // [수정] session == null 또는 loginMember == null일 때 로그인 페이지로
+        MemberDto loginMember = (session == null) ? null : (MemberDto) session.getAttribute("loginMember");
+        if (loginMember == null) {
+            response.sendRedirect("/member/login");
+            return false;
+        }
 
         MemberDto member = service.findByLoginId(loginMember.getLoginId());
 
